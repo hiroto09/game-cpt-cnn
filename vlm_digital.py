@@ -298,7 +298,6 @@ class GameRecognizerApp:
                 )
                 f.write(f"Gemini生回答:\n{result.strip() if result else 'Geminiから回答なし'}\n")
                 f.write("========================================\n\n")
-            print(f"📝 ログ保存: {LOG_FILE}")
         except Exception as e:
             print(f"⚠️ ログ保存エラー: {e}")
 
@@ -308,6 +307,7 @@ class GameRecognizerApp:
     def _recognize_boardgame_task(self, frame):
         """別スレッドで実行されるGemini推論の実体"""
         image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        print("📸 画面を撮影しました")
         final_error_code = 500
 
         for model_name in FALLBACK_MODELS:
@@ -478,7 +478,6 @@ class GameRecognizerApp:
         self.last_member_ids = []
         self.same_prediction_count = 0
         self.next_action_time = 0
-        print("🔄 推論状態をリセットしました")
 
     def schedule_next(self, interval):
         self.next_action_time = time.time() + interval
@@ -603,7 +602,7 @@ class GameRecognizerApp:
                     else:
                         # Switch: ON -> OFF
                         if not packet and self.last_packet:
-                            print("🔌 Switch電源OFFを検知 ⚪ id=0を送信します")
+                            print("🔌 Switch電源OFFを検知  DB保存")
                             success, code = self._send_result(0, member_ids=[])
                             if not success and code == 429:
                                 self.schedule_next(RATE_LIMIT_INTERVAL)
